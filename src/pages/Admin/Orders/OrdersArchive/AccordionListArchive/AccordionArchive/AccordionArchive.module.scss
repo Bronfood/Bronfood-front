@@ -6,8 +6,6 @@
     justify-content: flex-start;
     align-items: center;
     overflow: hidden;
-    margin-bottom: 10px;
-    background-color: variables.$background;
 
     &_active {
         border: 1px solid variables.$line;
@@ -53,12 +51,19 @@
         max-height: 0;
         width: 100%;
         overflow: hidden;
-        padding: 1px 6px;
-        margin-bottom: 10px;
         transition: max-height 0.2s ease-out;
 
         &_active {
             overflow-y: scroll;
+        }
+    }
+
+    &__inner {
+        padding: 5px;
+
+        ul {
+            padding-bottom: 0;
+            padding-top: 0;
         }
     }
 }

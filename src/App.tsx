@@ -45,6 +45,7 @@ import NewOrder from './pages/Admin/NewOrder/NewOrder';
 import ClientStep from './pages/Admin/NewOrder/ClientStep/ClientStep';
 import BasketStep from './pages/Admin/NewOrder/BasketStep/BasketStep';
 import MealStep from './pages/Admin/NewOrder/MealStep/MealStep';
+import OrdersArchive from './pages/Admin/Orders/OrdersArchive/OrdersArchive';
 
 function App() {
     return (
@@ -73,6 +74,7 @@ function App() {
                 <Route path="/search" element={<Search />} />
                 <Route path="/manager" element={<Admin />}>
                     <Route path="orders" element={<Orders />} />
+                    <Route path="archive" element={<OrdersArchive />} />
                     <Route path="work-status" element={<WorkStatus />} />
                     <Route path="stock" element={<Stock />} />
                     <Route path="new-order" element={<NewOrder />}>
