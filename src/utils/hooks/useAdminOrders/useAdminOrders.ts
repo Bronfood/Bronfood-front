@@ -1,11 +1,26 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { AdminNewOrderPayload, AdminOrderStatus, adminService } from '../../api/adminService/adminService';
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
+import { AdminNewOrderPayload, AdminOrdersResponse, AdminOrderStatus, adminService } from '../../api/adminService/adminService';
 
-export const useGetAdminOrders = (status: AdminOrderStatus) => {
+export const useGetAdminOrders = (status: AdminOrderStatus, limit: number = 4, offset: number = 0) => {
     return useQuery({
-        queryKey: ['adminOrders', status],
-        queryFn: () => adminService.getAdminOrders(status),
+        queryKey: ['adminOrders', status, { limit, offset }],
+        queryFn: () => adminService.getAdminOrders(status, limit, offset),
+    });
+};
+
+export const useInfiniteAdminOrders = (status: AdminOrderStatus, limit: number) => {
+    return useInfiniteQuery<AdminOrdersResponse, Error>({
+        queryKey: ['adminOrders', status, limit],
+        queryFn: ({ pageParam = 0 }) => adminService.getAdminOrders(status, limit, pageParam as number),
+        initialPageParam: 0,
+        getNextPageParam: (lastPage, allPages) => {
+            const loadedCount = allPages.reduce((sum, page) => sum + page.data.length, 0);
+            if (loadedCount < lastPage.count) {
+                return loadedCount;
+            }
+            return undefined;
+        },
     });
 };
 
