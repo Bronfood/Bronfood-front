@@ -1,0 +1,149 @@
+@use '../../../../styles/variables';
+
+.filters {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+
+    &__select {
+        position: relative;
+        width: 100%;
+        z-index: 50;
+
+        &_trigger {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 15px;
+            border-radius: 12px;
+            border: 1px solid variables.$orange;
+            background: transparent;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        &_text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 10px;
+            font-weight: 500;
+        }
+
+        &_arrow {
+            display: block;
+            width: 25px;
+            height: 25px;
+            background-image: url('/src/vendor/images/icons/arrow-back.svg');
+            background-repeat: no-repeat;
+            background-position: center;
+            rotate: -90deg;
+            transition: rotate 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        &_arrow--open {
+            transform: rotate(180deg);
+        }
+
+        &_dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            width: 100%;
+            background: variables.$white;
+            border: 1px solid variables.$line;
+            border-radius: 12px;
+            padding: 6px;
+            margin: 0;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 11;
+        }
+
+        &_item {
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 400;
+            cursor: pointer;
+            line-height: 100%;
+
+            &:hover {
+                background: variables.$button-grey;
+            }
+        }
+
+        &_item--active {
+            background: variables.$orange-pale;
+            color: variables.$orange;
+            font-weight: 500;
+        }
+    }
+
+    &__tabs {
+        display: flex;
+        background: variables.$button-grey;
+        border-radius: 12px;
+        padding: 4px;
+    }
+
+    &__date-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+    }
+
+    &__arrow {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        background-image: url('/src/vendor/images/icons/arrow-back.svg');
+        background-repeat: no-repeat;
+        background-position: center;
+        width: 24px;
+        height: 24px;
+
+        &_right {
+            rotate: 180deg;
+        }
+    }
+
+    &__date {
+        font-size: 16px;
+        font-weight: 500;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+    }
+
+    &__backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 11;
+        background: transparent;
+    }
+
+    &__calendar {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 12;
+        border-radius: 20px;
+        background-color: variables.$white;
+        box-shadow: 0 10px 25px rgb(0 0 0 / 15%);
+
+        > div:first-child {
+            margin: 0;
+            padding: 5px;
+        }
+    }
+}

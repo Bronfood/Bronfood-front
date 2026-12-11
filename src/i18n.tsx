@@ -162,6 +162,7 @@ i18n
                             addCatering: 'Добавить заведение',
                             bankDetails: 'Банковские данные',
                             administrators: 'Администраторы',
+                            analytics: 'Аналитика',
                             aboutService: 'О сервисе',
                             signOut: 'Выйти',
                         },
@@ -543,6 +544,10 @@ i18n
                             createNewMenu: 'Создать новое  меню',
                             copyMenu: 'Скопировать меню',
                             noPhoto: 'нет фото',
+                        },
+
+                        analytics: {
+                            analyticsSales: 'Аналитика продаж',
                         },
 
                         partnership: {

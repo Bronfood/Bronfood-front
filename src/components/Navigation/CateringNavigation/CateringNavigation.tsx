@@ -41,6 +41,12 @@ const CateringNavigation: FC<CateringNavigation> = (props) => {
                 </div>
             </li>
             <li className={styles.nav__item}>
+                <div className={`${styles.nav__icon} ${styles.nav__icon_analytics}`}></div>
+                <Link to="/catering/analytics-sales" className={styles.nav__link} onClick={props.handleItemMenuClick}>
+                    {t('components.cateringNavigation.analytics')}
+                </Link>
+            </li>
+            <li className={styles.nav__item}>
                 <div className={`${styles.nav__icon} ${styles.nav__icon_add}`}></div>
                 <Link to="/catering/administrators" className={styles.nav__link} onClick={props.handleItemMenuClick}>
                     {t('components.cateringNavigation.administrators')}
