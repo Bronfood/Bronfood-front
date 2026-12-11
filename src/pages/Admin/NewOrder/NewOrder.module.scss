@@ -56,7 +56,7 @@
     &__footer {
         margin-top: auto;
 
-        button {
+        button:disabled {
             background-color: variables.$dark-grey-overlay;
         }
     }

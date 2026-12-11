@@ -31,21 +31,6 @@
         }
     }
 
-    &__close {
-        position: absolute;
-        width: 35px;
-        height: 35px;
-
-        &_button {
-            top: 39px;
-            right: 15px;
-
-            button {
-                background-color: variables.$button-grey;
-            }
-        }
-    }
-
     &__title {
         font-size: 20px;
         font-weight: 500;

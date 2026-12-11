@@ -35,6 +35,10 @@ function NewOrder() {
 
     const basketPrice = basket?.data?.basket_price;
     const hasMeals = (basket?.data?.meals.length ?? 0) > 0;
+    const phoneDigits = (clientData.user_phone ?? '').replace(/\D/g, '');
+    const hasClientChanges = !!clientData.user_name?.trim() || phoneDigits.length > 1 || !!clientData.delivery?.street?.trim() || !!clientData.delivery?.house?.trim();
+    const hasAnyChanges = hasMeals || hasClientChanges;
+
     const isBasketStep = location.pathname.endsWith('/basket-step');
     const isSubmitting = isPendingCreateNewOrder || isPendingCreateRegularClient;
     const error = createNewOrderError || createRegularClientError || basketError || emptyBasketError;
@@ -68,6 +72,11 @@ function NewOrder() {
     };
 
     const close = () => {
+        if (!hasAnyChanges) {
+            shouldResetOnLeaveRef.current = true;
+            navigate('/manager');
+            return;
+        }
         setShowConfirmationPopupCloseCreateNewOrder(true);
     };
 

@@ -408,6 +408,7 @@ i18n
                             whenToCook: 'Когда приготовить',
                             methodOfGetting: 'Способ получения',
                             newOrder: 'Новый заказ',
+                            continueOrder: 'Продолжить',
                             noAvailableMeal: 'Нет доступных блюд',
                             notAccepted: 'Не принятые',
                             beingPrepared: 'Готовятся',

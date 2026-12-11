@@ -72,6 +72,7 @@ function App() {
                 <Route path="/feedback" element={<Feedback />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/manager" element={<Admin />}>
+                    <Route index element={<Navigate to="orders" replace />} />
                     <Route path="orders" element={<Orders />} />
                     <Route path="work-status" element={<WorkStatus />} />
                     <Route path="stock" element={<Stock />} />

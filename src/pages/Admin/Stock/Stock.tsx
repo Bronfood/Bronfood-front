@@ -1,13 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useGetAdminStockMeals, useSetAdminStockMealChoiceVisibility, useSetAdminStockMealVisibility } from '../../../utils/hooks/useAdminStock/useAdminStock';
 import { useCurrentUser } from '../../../utils/hooks/useCurrentUser/useCurretUser';
 import { useGetAdminCategories } from '../../../utils/hooks/useAdminCategory/useAdminCategory';
 import { Category } from '../../../utils/api/categoryService/categoryService';
 import { AdminStockFilters, MealChoice } from '../../../utils/api/adminStockService/adminStockService';
 import { getErrorMessage } from '../../../utils/serviceFuncs/getErrorMessage';
-import Button from '../../../components/ButtonIconSquare/ButtonIconSquare';
 import Preloader from '../../../components/Preloader/Preloader';
 import CategoryFilter from '../../../components/CategoryFilter/CategoryFilter';
 import StockAdminMealCard from '../../../components/Cards/StockAdminMealCard/StockAdminMealCard';
@@ -17,7 +15,6 @@ import styles from './Stock.module.scss';
 
 function Stock() {
     const { t } = useTranslation();
-    const navigate = useNavigate();
 
     const [selectedIds, setSelectedIds] = useState<number[]>([]);
     const [showUncategorized, setShowUncategorized] = useState(false);
@@ -132,10 +129,6 @@ function Stock() {
                 </div>
             )}
             <div className={`${styles['stock']} ${popupData ? styles['stock_overlay'] : ''}`}>
-                <div className={`${styles['stock__close']} ${styles['stock__close_button']}`}>
-                    <Button type="button" onClick={() => navigate('/manager')} icon="close" />
-                </div>
-
                 <h2 className={styles['stock__title']}>{t(`pages.admin.stock`)}</h2>
 
                 {error && (
