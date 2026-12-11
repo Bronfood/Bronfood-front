@@ -40,6 +40,7 @@ import EditManager from './pages/Catering/Administrators/EditManager/EditManager
 import MyOrders from './pages/MyOrders/MyOrders';
 import Partnership from './pages/Partnership/Partnership';
 import Support from './pages/Support/Support';
+import SalesAnalytics from './pages/Catering/SalesAnalytics/SalesAnalytics';
 
 function App() {
     return (
@@ -74,6 +75,8 @@ function App() {
                 <Route path="*" element={<PageNotFound />} />
 
                 <Route path="/catering" element={<Catering />}>
+                    <Route path="analytics-sales" element={<SalesAnalytics />} />
+
                     <Route path="add-catering" element={<AddCatering />} />
                     <Route path=":cateringId" element={<CateringDetails />} />
                     <Route path=":cateringId/edit-catering" element={<EditCatering />} />
