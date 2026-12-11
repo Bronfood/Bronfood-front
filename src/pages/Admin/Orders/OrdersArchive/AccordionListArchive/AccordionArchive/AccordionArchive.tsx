@@ -23,7 +23,9 @@ function AccordionArchive({ content, orders }: { content: string; orders: AdminO
                 <div className={`${styles['accordion-archive__icon']} ${isOpen ? styles['accordion-archive__icon_active'] : ''}`} />
             </div>
             <div ref={ref} className={`${styles['accordion-archive__details']} ${isOpen ? `${styles['accordion-archive__details_active']} bronfood-scrollbar` : ''}  `}>
-                <AccordionList data={orders} isArchive={true} />
+                <div className={styles['accordion-archive__inner']}>
+                    <AccordionList data={orders} isArchive={true} />
+                </div>
             </div>
         </li>
     );

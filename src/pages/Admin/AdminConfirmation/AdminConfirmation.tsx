@@ -1,4 +1,4 @@
-import { MouseEvent } from 'react';
+import { MouseEvent, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './AdminConfirmation.module.scss';
 import ConfirmationPopup from '../../../components/Popups/ConfirmationPopup/ConfirmationPopup';
@@ -27,6 +27,12 @@ const AdminConfirmation = ({ formId, close, question, onSubmit, isLoading, isErr
         }
     };
     useEsc(() => close(), [close]);
+    useEffect(() => {
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = '';
+        };
+    }, []);
     return (
         <div className={styles['admin-confirmation']} onClick={handleOverlayClick}>
             <ConfirmationPopup formId={formId} title={t(`pages.admin.${question}`)} confirmButtonText={t(`pages.admin.yes`)} onCancel={() => close()} onSubmit={handleSubmit} buttonDisabled={isLoading}>

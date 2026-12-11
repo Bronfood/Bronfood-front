@@ -1,33 +1,71 @@
 import { useTranslation } from 'react-i18next';
 import Button from '../../../../../components/Button/Button';
 import styles from './AccordionDetails.module.scss';
-import ButtonGrey from '../../../../../components/ButtonGrey/ButtonGrey';
-import { AdminOrder, ChoiceInAdminOrder, MealInAdminOrder } from '../../../../../utils/api/adminService/adminService';
-import ProgressBar from '../../../../../components/ProgressBar/ProgressBar';
-import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { AdminOrder, ChoiceInAdminOrder, DeliveryData, MealInAdminOrder } from '../../../../../utils/api/adminService/adminService';
+import { Dispatch, SetStateAction } from 'react';
 import { OrderStatus } from '../../Orders';
+import { useAdminOrdersMutations } from '../../../../../utils/hooks/useAdminOrders/useAdminOrders';
 
 function Meal({ meal, count, choices }: { meal: MealInAdminOrder; count: number; choices: ChoiceInAdminOrder[] }) {
     return (
-        <li className={styles.details__meal}>
-            <p className={styles.details__meal_name}>
-                {meal.name}
+        <li className={styles.meal}>
+            <div className={styles.meal__info}>
+                <span className={styles.meal__name}>{meal.name}</span>
+                {count > 1 ? <span className={styles.meal__count}>{` x${count}`}</span> : null}
+                <span className={styles.meal__price}>{`${meal.price} ₸`}</span>
+            </div>
+            <ul className={styles.meal__features}>
                 {choices &&
                     choices.map((choice, index) => {
                         return (
-                            <span key={`${choice.name}-${index}`} className={styles.details__meal_feature}>
-                                {choice.name}
-                            </span>
+                            <li key={`${choice.name}-${index}`} className={styles.meal__features_item}>
+                                <p className={styles.meal__features_info}>
+                                    <span>{choice.name}</span>
+                                    <span>{`${choice.price} ₸`}</span>
+                                </p>
+                            </li>
                         );
                     })}
-            </p>
-            {count > 1 ? <span className={styles.details__meal_count}>{`(${count})`}</span> : null}
-            <span className={styles.details__meal_price}>{`${meal.price} ₸`}</span>
+            </ul>
         </li>
     );
 }
 
-function OrderNotAcceptedDetails({ id, price, setOrderStatus }: { id: number; price: number; setOrderStatus: Dispatch<SetStateAction<OrderStatus>> }) {
+function PaymentToggle({ isChecked, onChange, disabled }: { isChecked: boolean; onChange: () => void; disabled?: boolean }) {
+    return (
+        <button type="button" role="switch" aria-checked={isChecked} className={styles.slider} onClick={onChange} disabled={disabled}>
+            <span className={`${styles.slider__handle} ${isChecked ? styles.slider__handle_active : ''}`} />
+        </button>
+    );
+}
+
+function OrderCancelButton({ id, setOrderStatus }: { id: number; setOrderStatus: Dispatch<SetStateAction<OrderStatus>> }) {
+    const handleCancelClick = () => {
+        setOrderStatus({
+            id,
+            status: 'cancel',
+            confirmQuestion: 'cancelOrder',
+            isConfirmationPopupOpen: true,
+        });
+    };
+
+    return <button className={styles.details__delete} onClick={handleCancelClick} />;
+}
+
+function OrderDeliveryDetails({ delivery }: { delivery: DeliveryData }) {
+    const { t } = useTranslation();
+    return (
+        <div className={styles.delivery}>
+            <p className={styles.delivery__address}>
+                <span className={styles.delivery__address_title}>{t('pages.admin.address')}:</span>
+                <span className={styles.delivery__address_text}>{`ул. ${delivery.street}, д. ${delivery.house}, кв. ${delivery.apartment}`}</span>
+            </p>
+            {delivery.note && <p className={styles.delivery__note}>{delivery.note}</p>}
+        </div>
+    );
+}
+
+function OrderNotAcceptedDetails({ id, setOrderStatus }: { id: number; setOrderStatus: Dispatch<SetStateAction<OrderStatus>> }) {
     const { t } = useTranslation();
     const handleAcceptClick = () => {
         setOrderStatus({
@@ -37,42 +75,11 @@ function OrderNotAcceptedDetails({ id, price, setOrderStatus }: { id: number; pr
             isConfirmationPopupOpen: true,
         });
     };
-    const handleCancelClick = () => {
-        setOrderStatus({
-            id,
-            status: 'cancel',
-            confirmQuestion: 'cancelOrder',
-            isConfirmationPopupOpen: true,
-        });
-    };
-    return (
-        <>
-            <div className={styles.details__total}>
-                <p>{t('pages.admin.total')}</p>
-                <span className={styles.details__total_price}>{`${price} ₸`}</span>
-            </div>
-            <div className={styles.details__buttons}>
-                <div className={styles.details__buttons_grey}>
-                    <ButtonGrey onClick={handleCancelClick}>{t('pages.admin.cancel')}</ButtonGrey>
-                </div>
-                <Button onClick={handleAcceptClick}>{t('pages.admin.accept')}</Button>
-            </div>
-        </>
-    );
+    return <Button onClick={handleAcceptClick}>{t('pages.admin.accept')}</Button>;
 }
 
-function OrderCookingDetails({ id, acceptedAt, waitingTime, setOrderStatus }: { id: number; acceptedAt: Date | ''; waitingTime: number; setOrderStatus: Dispatch<SetStateAction<OrderStatus>> }) {
-    const cookingTime = waitingTime * 60;
-    const [remainingTime, setRemainingTime] = useState(cookingTime - (Date.now() - Date.parse(acceptedAt as string)) / 1000);
+function OrderCookingDetails({ id, setOrderStatus }: { id: number; setOrderStatus: Dispatch<SetStateAction<OrderStatus>> }) {
     const { t } = useTranslation();
-    const handleCancelClick = () => {
-        setOrderStatus({
-            id,
-            status: 'cancel',
-            confirmQuestion: 'cancelOrder',
-            isConfirmationPopupOpen: true,
-        });
-    };
     const handleReadyClick = () => {
         setOrderStatus({
             id,
@@ -81,41 +88,8 @@ function OrderCookingDetails({ id, acceptedAt, waitingTime, setOrderStatus }: { 
             isConfirmationPopupOpen: true,
         });
     };
-    const hours = acceptedAt instanceof Date ? acceptedAt.getHours() : 0;
-    const minutes = acceptedAt instanceof Date ? acceptedAt.getMinutes() : 0;
-    const time = acceptedAt !== '' ? `${hours}:${minutes < 10 ? `0${minutes}` : minutes}` : '';
-    useEffect(() => {
-        const interval = setInterval(() => {
-            if (remainingTime < 0) {
-                setRemainingTime((prevTime) => prevTime);
-            } else {
-                setRemainingTime((prevTime) => prevTime - 1);
-            }
-        }, 1000);
-        return () => clearInterval(interval);
-    }, [remainingTime]);
-    return (
-        <div className={styles.details__cooking}>
-            <div className={styles.details__cooking_time_accepted_at}>
-                <p className={styles.details__cooking_time_accepted_at_text}>{t('pages.admin.timeOrderAccepted')}</p>
-                <span className={styles.details__cooking_time_accepted_at_time}>{time}</span>
-            </div>
-            <div className={styles.details__cooking_progress}>
-                <div className={styles.details__cooking_progress_timer}>
-                    <div className={styles.details__cooking_progress_timer_icon}></div>
-                    <p className={styles.details__cooking_progress_timer_text}>{`${waitingTime} мин`}</p>
-                </div>
-                <ProgressBar initialTime={cookingTime} currentTime={remainingTime} />
-                <h4 className={styles.details__cooking_progress_title}>{t('pages.admin.waitingTime')}</h4>
-            </div>
-            <div className={styles.details__buttons}>
-                <div className={styles.details__buttons_grey}>
-                    <ButtonGrey onClick={handleCancelClick}>{t('pages.admin.cancel')}</ButtonGrey>
-                </div>
-                <Button onClick={handleReadyClick}>{t('pages.admin.orderReady')}</Button>
-            </div>
-        </div>
-    );
+
+    return <Button onClick={handleReadyClick}>{t('pages.admin.orderReady')}</Button>;
 }
 
 function OrderReadyDetails({ id, setOrderStatus }: { id: number; setOrderStatus: Dispatch<SetStateAction<OrderStatus>> }) {
@@ -128,11 +102,7 @@ function OrderReadyDetails({ id, setOrderStatus }: { id: number; setOrderStatus:
             isConfirmationPopupOpen: true,
         });
     };
-    return (
-        <div className={styles.details__complete}>
-            <Button onClick={handleClick}>{t('pages.admin.complete')}</Button>
-        </div>
-    );
+    return <Button onClick={handleClick}>{t('pages.admin.complete')}</Button>;
 }
 
 function OrderArchiveDetails({ issuedAt }: { issuedAt: Date | '' }) {
@@ -151,20 +121,55 @@ function OrderArchiveDetails({ issuedAt }: { issuedAt: Date | '' }) {
     );
 }
 
-function AccordionDetails({ order, setOrderStatus }: { order: AdminOrder; setOrderStatus: Dispatch<SetStateAction<OrderStatus>> }) {
-    const { id, meals, status, acceptedAt, issuedAt, waitingTime } = order;
-    const price = meals.reduce((acc, current) => {
-        return acc + current.count * current.meal.price;
-    }, 0);
+function AccordionDetails({ order, setOrderStatus, isOpen, isPaid }: { order: AdminOrder; setOrderStatus: Dispatch<SetStateAction<OrderStatus>>; isOpen: boolean; isPaid: boolean }) {
+    const { t } = useTranslation();
+    const { id, meals, status, source, issuedAt, delivery } = order;
+
+    const { changeAdminOrderPaid } = useAdminOrdersMutations();
+
+    const handlePaidToggle = () => {
+        changeAdminOrderPaid.mutate({
+            id,
+            isPaid: !isPaid,
+        });
+    };
+
     return (
         <div className={styles.details}>
-            <ul className={styles.details__meals}>
-                {meals.map((meal, index) => {
-                    return <Meal key={`${meal.meal.name}-${index}`} meal={meal.meal} count={meal.count} choices={meal.choices} />;
-                })}
-            </ul>
-            <hr />
-            {status === 'paid' ? <OrderNotAcceptedDetails id={id} price={price} setOrderStatus={setOrderStatus} /> : status === 'accepted' ? <OrderCookingDetails id={id} acceptedAt={acceptedAt} waitingTime={waitingTime} setOrderStatus={setOrderStatus} /> : status === 'ready' ? <OrderReadyDetails id={id} setOrderStatus={setOrderStatus} /> : status === 'archive' ? <OrderArchiveDetails issuedAt={issuedAt} /> : null}
+            {isOpen && (
+                <>
+                    <ul className={styles.details__meals}>
+                        {meals.map((meal, index) => (
+                            <Meal key={`${meal.meal.name}-${index}`} meal={meal.meal} count={meal.count} choices={meal.choices} />
+                        ))}
+                    </ul>
+                    {delivery && (
+                        <>
+                            <hr className={styles.details__divider} />
+                            <OrderDeliveryDetails delivery={delivery} />{' '}
+                        </>
+                    )}
+                </>
+            )}
+
+            <hr className={styles.details__divider} />
+            {status !== 'archive' &&
+                (source === 'system' ? (
+                    <div className={styles.details__marketplace}>
+                        <span className={styles.details__marketplace_icon} />
+                        <span className={styles.details__marketplace_text}>{t('pages.admin.paidByMarketplace')}</span>
+                    </div>
+                ) : (
+                    <div className={styles.details__summary}>
+                        <div className={styles.details__payment}>
+                            <span className={styles.details__payment_text}>{isPaid ? t('pages.admin.paid') : t('pages.admin.notPaid')}</span>
+                            <PaymentToggle isChecked={isPaid} onChange={handlePaidToggle} disabled={changeAdminOrderPaid.isPending} />
+                        </div>
+                        <OrderCancelButton id={id} setOrderStatus={setOrderStatus} />
+                    </div>
+                ))}
+
+            {isOpen && <div className={styles.details__actions}>{status === 'paid' || status === 'created' ? isPaid && <OrderNotAcceptedDetails id={id} setOrderStatus={setOrderStatus} /> : status === 'accepted' ? <OrderCookingDetails id={id} setOrderStatus={setOrderStatus} /> : status === 'ready' ? <OrderReadyDetails id={id} setOrderStatus={setOrderStatus} /> : status === 'archive' ? <OrderArchiveDetails issuedAt={issuedAt} /> : null}</div>}
         </div>
     );
 }

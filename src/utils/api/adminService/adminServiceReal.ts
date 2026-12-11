@@ -1,12 +1,19 @@
 import { formatDateToString } from '../../serviceFuncs/formatDateToString';
 import { handleFetch } from '../../serviceFuncs/handleFetch';
 import { Category } from '../categoryService/categoryService';
-import { AdminNewOrder, AdminNewOrderPayload, AdminOrder, AdminOrderFromApi, AdminOrderStatus, AdminService, Schedule } from './adminService';
+import { AdminNewOrder, AdminNewOrderPayload, AdminOrder, AdminOrderFromApi, AdminOrdersResponse, AdminOrderStatus, AdminService, Schedule } from './adminService';
 
 export class AdminServiceReal implements AdminService {
-    async getAdminOrders(status: AdminOrderStatus): Promise<{ data: AdminOrder[] }> {
-        const result = await handleFetch(`api/restaurants/admin/orders/?status=${status}&limit=3`);
-        const adminOrdersFromApi: AdminOrderFromApi[] = result.data.results;
+    async getAdminOrders(status: AdminOrderStatus, limit: number = 4, offset: number = 0): Promise<AdminOrdersResponse> {
+        const result = await handleFetch(`api/restaurants/admin/orders/?status=${status}&limit=${limit}&offset=${offset}`);
+
+        type RawAdminOrdersBody = {
+            results: AdminOrderFromApi[];
+            count: number;
+        };
+        const raw = result.data as RawAdminOrdersBody;
+        const adminOrdersFromApi: AdminOrderFromApi[] = raw.results;
+        const totalCount: number = raw.count;
         const returnResult: AdminOrder[] = adminOrdersFromApi.map((item) => {
             const meals = item.meals.map((oldMeal) => {
                 const { meal, ...rest } = oldMeal;
@@ -21,17 +28,24 @@ export class AdminServiceReal implements AdminService {
                 };
                 return newMeal;
             });
-            const issuedAt = item.issuedAt === '' ? item.issuedAt : new Date(item.issuedAt);
+            const issuedAt = item.issued_at ? new Date(item.issued_at) : '';
             const result: AdminOrder = {
                 ...item,
+                userName: item.user_name,
+                orderCode: item.order_code,
                 waitingTime: item.waiting_time,
+                scheduledFor: item.scheduled_for,
                 meals,
                 issuedAt,
             };
+            Reflect.deleteProperty(result, 'user_name');
+            Reflect.deleteProperty(result, 'order_code');
             Reflect.deleteProperty(result, 'waiting_time');
+            Reflect.deleteProperty(result, 'scheduled_for');
+            Reflect.deleteProperty(result, 'issued_at');
             return result;
         });
-        return { data: returnResult };
+        return { data: returnResult, count: totalCount };
     }
 
     async changeAdminOrderStatus(id: number, status: AdminOrderStatus): Promise<void> {
@@ -40,6 +54,13 @@ export class AdminServiceReal implements AdminService {
 
     async createAdminOrder(payload: AdminNewOrderPayload): Promise<{ data: AdminNewOrder }> {
         return handleFetch('api/restaurants/admin/orders/', { method: 'POST', data: payload });
+    }
+
+    async changeAdminOrderPaid(id: number, isPaid: boolean): Promise<{ data: AdminNewOrder }> {
+        return handleFetch(`api/restaurants/admin/orders/${id}/paid/`, {
+            method: 'PATCH',
+            data: { is_paid: isPaid },
+        });
     }
 
     async getAdminSchedules(start: Date, end: Date): Promise<{ data: Schedule[] }> {

@@ -3,7 +3,7 @@ import { Category } from '../categoryService/categoryService';
 import { Choice, Meal } from '../restaurantsService/restaurantsService';
 import { AdminServiceReal } from './adminServiceReal';
 
-export type ChoiceInAdminOrder = Omit<Choice, 'price' | 'default' | 'feature_name' | 'chosen'>;
+export type ChoiceInAdminOrder = Omit<Choice, 'default' | 'feature_name' | 'chosen'>;
 export type MealInAdminOrder = Omit<Meal, 'description' | 'photo' | 'type' | 'hasFeatures' | 'category'>;
 export type Fulfillment = 'delivery' | 'pickup' | 'dine_in';
 export type CookMethod = 'now' | 'preOrder';
@@ -19,7 +19,25 @@ export type NewOrderTimeData = {
     certainTime: string;
     deliveryDurationUnit: DurationUnit;
 };
-export type AdminOrderStatus = 'paid' | 'accepted' | 'ready' | 'cancel' | 'completed' | 'archive' | '';
+export type DeliveryData = {
+    /**
+     * delivery street
+     */
+    street: string;
+    /**
+     * delivery house
+     */
+    house: string;
+    /**
+     * delivery apartment
+     */
+    apartment: string;
+    /**
+     * delivery note
+     */
+    note?: string;
+};
+export type AdminOrderStatus = 'created' | 'paid' | 'accepted' | 'ready' | 'cancel' | 'completed' | 'archive' | 'scheduled' | '';
 export type AdminOrder = {
     /**
      * order's id
@@ -54,6 +72,22 @@ export type AdminOrder = {
      */
     cancelledAt: Date | '';
     /**
+     * admin order fulfillment
+     */
+    fulfillment: Fulfillment;
+    /**
+     * admin order source
+     */
+    source: string;
+    /**
+     * admin order source
+     */
+    scheduledFor: string;
+    /**
+     * admin order delivery
+     */
+    delivery?: DeliveryData;
+    /**
      * order's current status
      */
     status: AdminOrderStatus;
@@ -66,7 +100,7 @@ export type MealInAdminOrderFromApi = Omit<MealInAdminOrder, 'waitingTime'> & { 
 export type MealInOrderFromApi = Omit<MealInOrder, 'meal'> & {
     meal: MealInAdminOrderFromApi;
 };
-export type AdminOrderFromApi = Omit<AdminOrder, 'waitingTime' | 'meals'> & { waiting_time: number; meals: MealInOrderFromApi[] };
+export type AdminOrderFromApi = Omit<AdminOrder, 'waitingTime' | 'meals' | 'userName' | 'orderCode' | 'scheduledFor' | 'issuedAt'> & { waiting_time: number; user_name: string; order_code: string; meals: MealInOrderFromApi[]; scheduled_for: string; issued_at: string };
 
 export type Schedule = {
     id: number;
@@ -74,25 +108,6 @@ export type Schedule = {
     open_time: string | null;
     close_time: string | null;
     source: string;
-};
-
-export type DeliveryData = {
-    /**
-     * delivery street
-     */
-    street: string;
-    /**
-     * delivery house
-     */
-    house: string;
-    /**
-     * delivery apartment
-     */
-    apartment: string;
-    /**
-     * delivery note
-     */
-    note?: string;
 };
 
 export type AdminNewOrderPayload = {
@@ -120,6 +135,11 @@ export type AdminNewOrderPayload = {
      * new order payload delivery data
      */
     delivery?: DeliveryData;
+};
+
+export type AdminOrdersResponse = {
+    data: AdminOrder[];
+    count: number;
 };
 
 export type AdminNewOrderClientData = Omit<AdminNewOrderPayload, 'is_paid'> & {
@@ -217,9 +237,10 @@ export type AdminNewOrder = {
 };
 
 export interface AdminService {
-    getAdminOrders: (status: AdminOrderStatus) => Promise<{ data: AdminOrder[] }>;
+    getAdminOrders: (status: AdminOrderStatus, limit?: number, offset?: number) => Promise<AdminOrdersResponse>;
     changeAdminOrderStatus: (id: number, status: AdminOrderStatus) => Promise<void>;
     createAdminOrder: (payload: AdminNewOrderPayload) => Promise<{ data: AdminNewOrder }>;
+    changeAdminOrderPaid: (id: number, isPaid: boolean) => Promise<{ data: AdminNewOrder }>;
 
     getAdminSchedules: (start: Date, end: Date) => Promise<{ data: Schedule[] }>;
     addSchedule: (date: Date | undefined, openTime: string | null, closeTime: string | null) => Promise<{ data: Schedule }>;
