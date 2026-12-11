@@ -240,6 +240,7 @@ export interface AdminService {
     getAdminOrders: (status: AdminOrderStatus, limit?: number, offset?: number) => Promise<AdminOrdersResponse>;
     changeAdminOrderStatus: (id: number, status: AdminOrderStatus) => Promise<void>;
     createAdminOrder: (payload: AdminNewOrderPayload) => Promise<{ data: AdminNewOrder }>;
+    changeAdminOrderPaid: (id: number, isPaid: boolean) => Promise<{ data: AdminNewOrder }>;
 
     getAdminSchedules: (start: Date, end: Date) => Promise<{ data: Schedule[] }>;
     addSchedule: (date: Date | undefined, openTime: string | null, closeTime: string | null) => Promise<{ data: Schedule }>;

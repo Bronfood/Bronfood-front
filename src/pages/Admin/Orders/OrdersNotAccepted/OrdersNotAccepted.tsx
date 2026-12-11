@@ -1,5 +1,4 @@
-import { Dispatch, SetStateAction } from 'react';
-import { AdminOrder } from '../../../../utils/api/adminService/adminService';
+import { Dispatch, SetStateAction, useMemo } from 'react';
 import AccordionList from '../AccordionList/AccordionList';
 import { OrderStatus } from '../Orders';
 import { useInfiniteAdminOrders } from '../../../../utils/hooks/useAdminOrders/useAdminOrders';
@@ -18,11 +17,14 @@ function OrdersNotAccepted({ setOrderStatus }: { setOrderStatus: Dispatch<SetSta
         if (paidQuery.hasNextPage) paidQuery.fetchNextPage();
     };
 
-    if (createdQuery.isPending || paidQuery.isPending) return <Preloader />;
+    const adminOrders = useMemo(() => {
+        const createdOrders = createdQuery.data?.pages.flatMap((p) => p.data) || [];
+        const paidOrders = paidQuery.data?.pages.flatMap((p) => p.data) || [];
 
-    const createdOrders = createdQuery.data?.pages.flatMap((p) => p.data) || [];
-    const paidOrders = paidQuery.data?.pages.flatMap((p) => p.data) || [];
-    const adminOrders: AdminOrder[] = [...createdOrders, ...paidOrders];
+        return [...createdOrders, ...paidOrders].sort((a, b) => b.id - a.id);
+    }, [createdQuery.data, paidQuery.data]);
+
+    if (createdQuery.isPending || paidQuery.isPending) return <Preloader />;
 
     return (
         <>

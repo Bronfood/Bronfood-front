@@ -56,6 +56,13 @@ export class AdminServiceReal implements AdminService {
         return handleFetch('api/restaurants/admin/orders/', { method: 'POST', data: payload });
     }
 
+    async changeAdminOrderPaid(id: number, isPaid: boolean): Promise<{ data: AdminNewOrder }> {
+        return handleFetch(`api/restaurants/admin/orders/${id}/paid/`, {
+            method: 'PATCH',
+            data: { is_paid: isPaid },
+        });
+    }
+
     async getAdminSchedules(start: Date, end: Date): Promise<{ data: Schedule[] }> {
         const startDate = formatDateToString(start);
         const endDate = formatDateToString(end);

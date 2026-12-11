@@ -423,7 +423,7 @@ i18n
                             cancel: 'Отменить ',
                             complete: 'Выдан',
                             issuedTime: 'Выдача заказа',
-                            cancelOrder: 'Отменить заказ ?',
+                            cancelOrder: 'Вы точно хотите удалить заказ?',
                             acceptOrder: 'Принять заказ ?',
                             isOrderReady: 'Заказ готов ?',
                             issueOrder: 'Заказ выдан ?',

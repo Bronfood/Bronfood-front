@@ -38,8 +38,21 @@ export const useAdminOrdersMutations = () => {
             setErrorMessage(error.message);
         },
     });
+
+    const changeAdminOrderPaid = useMutation({
+        mutationFn: ({ id, isPaid }: { id: number; isPaid: boolean }) => adminService.changeAdminOrderPaid(id, isPaid),
+        onSuccess: () =>
+            queryClient.refetchQueries({
+                queryKey: ['adminOrders'],
+                type: 'active',
+            }),
+        onError: (error) => {
+            setErrorMessage(error.message);
+        },
+    });
     return {
         changeAdminOrderStatus,
+        changeAdminOrderPaid,
         errorMessage,
     };
 };

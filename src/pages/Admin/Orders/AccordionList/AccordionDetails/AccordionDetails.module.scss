@@ -44,6 +44,12 @@
         background-color: variables.$orange;
     }
 
+    &:not(:last-child) {
+        border-bottom: 1px solid variables.$grey-line;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+    }
+
     &__info {
         display: flex;
     }
@@ -90,7 +96,23 @@
 .delivery {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 10px;
+
+    &__address {
+        &_text {
+            font-weight: 400;
+            font-size: 14px;
+            margin-left: 4px;
+        }
+    }
+
+    &__note {
+        font-size: 13px;
+        background-color: rgb(255 143 11 / 20%);
+        padding: 10px 15px;
+        border-radius: 15px;
+        margin-left: 10px;
+    }
 }
 
 .details {

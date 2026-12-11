@@ -9,7 +9,7 @@ import { formatTimeOnly } from '../../../../../utils/serviceFuncs/formatDateToSt
 function Accordion({ content, isArchive, setOrderStatus }: { content: AdminOrder; isArchive: boolean; setOrderStatus: Dispatch<SetStateAction<OrderStatus>> }) {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
-    const [isPaid, setIsPaid] = useState(content.status !== 'created');
+    const isPaid = content.status !== 'created';
     const summary = content.meals.map((meal) => meal.meal.name).join(', ');
     const totalPrice = content.meals.reduce((acc, current) => {
         return acc + current.count * current.meal.price;
@@ -44,7 +44,7 @@ function Accordion({ content, isArchive, setOrderStatus }: { content: AdminOrder
 
             {!isOpen && <p className={styles.accordion__text}>{summary}</p>}
 
-            <AccordionDetails order={content} setOrderStatus={setOrderStatus} isOpen={isOpen} isPaid={isPaid} setIsPaid={setIsPaid} />
+            <AccordionDetails order={content} setOrderStatus={setOrderStatus} isOpen={isOpen} isPaid={isPaid} />
         </li>
     );
 }

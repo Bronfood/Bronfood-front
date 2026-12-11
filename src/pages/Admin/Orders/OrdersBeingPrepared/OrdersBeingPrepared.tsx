@@ -1,5 +1,4 @@
-import { Dispatch, SetStateAction } from 'react';
-import { AdminOrder } from '../../../../utils/api/adminService/adminService';
+import { Dispatch, SetStateAction, useMemo } from 'react';
 import AccordionList from '../AccordionList/AccordionList';
 import { OrderStatus } from '../Orders';
 import Preloader from '../../../../components/Preloader/Preloader';
@@ -8,7 +7,10 @@ import { InfiniteScroll } from '../../../../components/InfiniteScroll/InfiniteSc
 
 function OrdersBeingPrepared({ setOrderStatus }: { setOrderStatus: Dispatch<SetStateAction<OrderStatus>> }) {
     const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteAdminOrders('accepted', 4);
-    const adminOrders: AdminOrder[] = data?.pages.flatMap((page) => page.data) || [];
+    const adminOrders = useMemo(() => {
+        const orders = data?.pages.flatMap((page) => page.data) || [];
+        return orders.sort((a, b) => b.id - a.id);
+    }, [data]);
 
     if (isPending) return <Preloader />;
 

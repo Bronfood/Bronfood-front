@@ -4,6 +4,7 @@ import styles from './AccordionDetails.module.scss';
 import { AdminOrder, ChoiceInAdminOrder, DeliveryData, MealInAdminOrder } from '../../../../../utils/api/adminService/adminService';
 import { Dispatch, SetStateAction } from 'react';
 import { OrderStatus } from '../../Orders';
+import { useAdminOrdersMutations } from '../../../../../utils/hooks/useAdminOrders/useAdminOrders';
 
 function Meal({ meal, count, choices }: { meal: MealInAdminOrder; count: number; choices: ChoiceInAdminOrder[] }) {
     return (
@@ -30,9 +31,9 @@ function Meal({ meal, count, choices }: { meal: MealInAdminOrder; count: number;
     );
 }
 
-function PaymentToggle({ isChecked, onChange }: { isChecked: boolean; onChange: () => void }) {
+function PaymentToggle({ isChecked, onChange, disabled }: { isChecked: boolean; onChange: () => void; disabled?: boolean }) {
     return (
-        <button type="button" role="switch" aria-checked={isChecked} className={styles.slider} onClick={onChange}>
+        <button type="button" role="switch" aria-checked={isChecked} className={styles.slider} onClick={onChange} disabled={disabled}>
             <span className={`${styles.slider__handle} ${isChecked ? styles.slider__handle_active : ''}`} />
         </button>
     );
@@ -56,10 +57,10 @@ function OrderDeliveryDetails({ delivery }: { delivery: DeliveryData }) {
     return (
         <div className={styles.delivery}>
             <p className={styles.delivery__address}>
-                <span className={styles.delivery__address_title}>{t('pages.admin.address')}</span>
-                <span className={styles.delivery__address_text}>{`${delivery.street}, ${delivery.house}, ${delivery.apartment}`}</span>
+                <span className={styles.delivery__address_title}>{t('pages.admin.address')}:</span>
+                <span className={styles.delivery__address_text}>{`ул. ${delivery.street}, д. ${delivery.house}, кв. ${delivery.apartment}`}</span>
             </p>
-            <p>{delivery.note}</p>
+            {delivery.note && <p className={styles.delivery__note}>{delivery.note}</p>}
         </div>
     );
 }
@@ -120,9 +121,18 @@ function OrderArchiveDetails({ issuedAt }: { issuedAt: Date | '' }) {
     );
 }
 
-function AccordionDetails({ order, setOrderStatus, isOpen, isPaid, setIsPaid }: { order: AdminOrder; setOrderStatus: Dispatch<SetStateAction<OrderStatus>>; isOpen: boolean; isPaid: boolean; setIsPaid: (paid: boolean) => void }) {
+function AccordionDetails({ order, setOrderStatus, isOpen, isPaid }: { order: AdminOrder; setOrderStatus: Dispatch<SetStateAction<OrderStatus>>; isOpen: boolean; isPaid: boolean }) {
     const { t } = useTranslation();
     const { id, meals, status, source, issuedAt, delivery } = order;
+
+    const { changeAdminOrderPaid } = useAdminOrdersMutations();
+
+    const handlePaidToggle = () => {
+        changeAdminOrderPaid.mutate({
+            id,
+            isPaid: !isPaid,
+        });
+    };
 
     return (
         <div className={styles.details}>
@@ -133,7 +143,12 @@ function AccordionDetails({ order, setOrderStatus, isOpen, isPaid, setIsPaid }: 
                             <Meal key={`${meal.meal.name}-${index}`} meal={meal.meal} count={meal.count} choices={meal.choices} />
                         ))}
                     </ul>
-                    {delivery && <OrderDeliveryDetails delivery={delivery} />}
+                    {delivery && (
+                        <>
+                            <hr className={styles.details__divider} />
+                            <OrderDeliveryDetails delivery={delivery} />{' '}
+                        </>
+                    )}
                 </>
             )}
 
@@ -148,7 +163,7 @@ function AccordionDetails({ order, setOrderStatus, isOpen, isPaid, setIsPaid }: 
                     <div className={styles.details__summary}>
                         <div className={styles.details__payment}>
                             <span className={styles.details__payment_text}>{isPaid ? t('pages.admin.paid') : t('pages.admin.notPaid')}</span>
-                            <PaymentToggle isChecked={isPaid} onChange={() => setIsPaid(!isPaid)} />
+                            <PaymentToggle isChecked={isPaid} onChange={handlePaidToggle} disabled={changeAdminOrderPaid.isPending} />
                         </div>
                         <OrderCancelButton id={id} setOrderStatus={setOrderStatus} />
                     </div>

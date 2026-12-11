@@ -6,7 +6,7 @@ type OrdersTabProps = {
     name: TabNames;
     tab: TabNames;
     selectTab: (tab: TabNames) => void;
-    count: number;
+    count?: number;
 };
 
 function OrdersTab({ name, tab, selectTab, count }: OrdersTabProps) {
@@ -20,7 +20,7 @@ function OrdersTab({ name, tab, selectTab, count }: OrdersTabProps) {
         <label className={`${styles['orders-tab']} ${isActive ? styles['orders-tab_active'] : ''}`}>
             <input className={styles['orders-tab_input']} type="checkbox" defaultChecked={false} onChange={handleChange} />
             <span className={styles['orders-tab_text']}>{t(`pages.admin.${name}`)}</span>
-            {count > 0 && <span className={styles['orders-tab_count']}>{count}</span>}
+            {count && count > 0 && <span className={styles['orders-tab_count']}>{count}</span>}
         </label>
     );
 }
