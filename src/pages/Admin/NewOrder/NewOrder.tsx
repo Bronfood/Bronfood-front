@@ -10,19 +10,19 @@ import { getErrorMessage } from '../../../utils/serviceFuncs/getErrorMessage';
 import { normalizePhone } from '../../../utils/serviceFuncs/formatPhoneNumber';
 import { formatDuration } from '../../../utils/serviceFuncs/formatDuration';
 import { formatScheduledFor } from '../../../utils/serviceFuncs/formatScheduledFor';
-import ConfirmationPopup from '../../../components/Popups/ConfirmationPopup/ConfirmationPopup';
 import Preloader from '../../../components/Preloader/Preloader';
 import ErrorMessage from '../../../components/ErrorMessage/ErrorMessage';
 import ButtonIconSquare from '../../../components/ButtonIconSquare/ButtonIconSquare';
 import Button from '../../../components/Button/Button';
 import styles from './NewOrder.module.scss';
 import { MealForBasket } from '../../../utils/api/adminBasketService/adminBasketService';
+import AdminConfirmation from '../AdminConfirmation/AdminConfirmation';
 
 function NewOrder() {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const location = useLocation();
-    const { clientData, timeData, cookMethod, preOrderType, clearNewOrderData } = useAdminOrderContext();
+    const { clientData, timeData, cookMethod, preOrderType, clearNewOrderData, isPaid } = useAdminOrderContext();
 
     const [showConfirmationPopupDeleteBasket, setShowConfirmationPopupDeleteBasket] = useState(false);
     const [showConfirmationPopupCloseCreateNewOrder, setShowConfirmationPopupCloseCreateNewOrder] = useState(false);
@@ -107,7 +107,7 @@ function NewOrder() {
         const payload: AdminNewOrderPayload = {
             client_id: clientId,
             fulfillment,
-            is_paid: true,
+            is_paid: isPaid,
             scheduled_for: fulfillment === 'dine_in' ? undefined : formatScheduledFor({ cookMethod, preOrderType, inTime: timeData.inTime, inTimeUnit: timeData.inTimeUnit, certainTime: timeData.certainTime }),
             delivery_duration: isDelivery ? formatDuration(clientData.delivery_duration, timeData.deliveryDurationUnit) : null,
             delivery: isDelivery
@@ -171,27 +171,8 @@ function NewOrder() {
                 </div>
             )}
 
-            {showConfirmationPopupDeleteBasket && (
-                <div className={styles['confirmation-popup-wrapper']}>
-                    <ConfirmationPopup title={t('components.confirmationPopup.areYouSureYouWantToClearBasket')} confirmButtonText={t('components.confirmationPopup.clear')} onCancel={() => setShowConfirmationPopupDeleteBasket(false)} onSubmit={handleConfirmEmptyBasket} />
-                    {isPendingEmptyBasket && (
-                        <div className={styles['preloader-wrapper']}>
-                            <Preloader />
-                        </div>
-                    )}
-                </div>
-            )}
-
-            {showConfirmationPopupCloseCreateNewOrder && (
-                <div className={styles['confirmation-popup-wrapper']}>
-                    <ConfirmationPopup title={t('components.confirmationPopup.areYouSureYouWantToCloseOrderCreationPage')} confirmButtonText={t('components.confirmationPopup.yes')} onCancel={() => setShowConfirmationPopupCloseCreateNewOrder(false)} onSubmit={closeConfirm} />
-                    {isPendingEmptyBasket && (
-                        <div className={styles['preloader-wrapper']}>
-                            <Preloader />
-                        </div>
-                    )}
-                </div>
-            )}
+            {showConfirmationPopupDeleteBasket && <AdminConfirmation close={() => setShowConfirmationPopupDeleteBasket(false)} question="areYouSureYouWantToClearBasket" onSubmit={handleConfirmEmptyBasket} isLoading={isPendingEmptyBasket} isError={!!emptyBasketError} errorMessage={emptyBasketError ? getErrorMessage(emptyBasketError, 'pages.admin.') : undefined} />}
+            {showConfirmationPopupCloseCreateNewOrder && <AdminConfirmation close={() => setShowConfirmationPopupCloseCreateNewOrder(false)} question="areYouSureYouWantToCloseOrderCreationPage" onSubmit={closeConfirm} isLoading={isPendingEmptyBasket} isError={!!emptyBasketError} errorMessage={emptyBasketError ? getErrorMessage(emptyBasketError, 'pages.admin.') : undefined} />}
         </div>
     );
 }

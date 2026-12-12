@@ -18,6 +18,8 @@ export type AdminNewOrderContext = {
     isPreOrderOpen: boolean;
     setIsPreOrderOpen: Dispatch<SetStateAction<boolean>>;
     clearNewOrderData: () => void;
+    isPaid: boolean;
+    setIsPaid: Dispatch<SetStateAction<boolean>>;
 };
 
 export const AdminNewOrderContext = createContext<AdminNewOrderContext>({
@@ -35,6 +37,8 @@ export const AdminNewOrderContext = createContext<AdminNewOrderContext>({
     isPreOrderOpen: false,
     setIsPreOrderOpen: () => {},
     clearNewOrderData: () => {},
+    isPaid: false,
+    setIsPaid: () => {},
 });
 
 export const AdminNewOrderProvider: FC<PropsWithChildren> = ({ children }) => {
@@ -44,6 +48,7 @@ export const AdminNewOrderProvider: FC<PropsWithChildren> = ({ children }) => {
     const [cookMethod, setCookMethod] = useState<CookMethod>('now');
     const [preOrderType, setPreOrderType] = useState<PreOrderType>('inTime');
     const [isPreOrderOpen, setIsPreOrderOpen] = useState(false);
+    const [isPaid, setIsPaid] = useState(true);
 
     const clearClientData = () => setClientData(INITIAL_CLIENT_DATA);
 
@@ -77,7 +82,8 @@ export const AdminNewOrderProvider: FC<PropsWithChildren> = ({ children }) => {
         setCookMethod('now');
         setPreOrderType('inTime');
         setIsPreOrderOpen(false);
+        setIsPaid(false);
     }, []);
 
-    return <AdminNewOrderContext.Provider value={{ restaurantId, clientData, setClientData, timeData, setTimeData, isClientDataValid, clearClientData, cookMethod, setCookMethod, preOrderType, setPreOrderType, isPreOrderOpen, setIsPreOrderOpen, clearNewOrderData }}>{children}</AdminNewOrderContext.Provider>;
+    return <AdminNewOrderContext.Provider value={{ restaurantId, clientData, setClientData, timeData, setTimeData, isClientDataValid, clearClientData, cookMethod, setCookMethod, preOrderType, setPreOrderType, isPreOrderOpen, setIsPreOrderOpen, clearNewOrderData, isPaid, setIsPaid }}>{children}</AdminNewOrderContext.Provider>;
 };

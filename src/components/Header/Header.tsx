@@ -22,6 +22,8 @@ const Header = () => {
     const [isPageFavorites, setIsPageFavorites] = useState(false);
     const location = useLocation();
 
+    const logoPath = currentUser?.role === 'MANAGER' ? '/manager/orders' : currentUser?.role === 'OWNER' ? '/catering' : '/';
+
     useEffect(() => {
         if (location.pathname === '/favorites') {
             setIsPageFavorites(true);
@@ -85,7 +87,7 @@ const Header = () => {
             </div>
             <div ref={menuRef} className={`${styles.header__menu} ${isMenuActive ? styles.header__menu_active : ''}`}>
                 <div className={styles.header__upblock}>
-                    <Link title={t('components.header.logoTitleHover')} className={styles.header__logo} to="/"></Link>
+                    <Link title={t('components.header.logoTitleHover')} className={styles.header__logo} to={logoPath}></Link>
                     <button title={t('components.header.buttonCloseTitleHover')} className={`${styles.header__close} ${styles.header__icon}`} onClick={handleMenuActive}></button>
                 </div>
                 <Navigation handleItemMenuClick={handleMenuActive} />
