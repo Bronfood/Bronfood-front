@@ -1,119 +1,141 @@
 @use '../../../../../styles/variables';
 
-@mixin summary {
-    display: grid;
-    grid-template-columns: auto 124px 30px;
-    width: 100%;
-    border-radius: 25px;
-    padding: 10px 27px 10px 15px;
-}
-
-@mixin icon {
-    width: 24px;
-    height: 24px;
-    cursor: pointer;
-}
-
 .accordion {
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    align-items: center;
+    align-items: flex-start;
     overflow: hidden;
-    margin-bottom: 10px;
-    background-color: variables.$background;
-
-    &_archive_active {
-        border: 1px solid variables.$line;
-        border-radius: 25px;
-    }
+    padding: 12px;
+    list-style: none;
+    border-radius: 18px;
+    background-color: variables.$white;
+    border: 1px solid transparent;
 
     &_active {
-        border: 1px solid variables.$orange;
-        border-radius: 25px;
+        border-color: variables.$orange;
     }
 
-    &__summary {
-        background-color: variables.$orange;
-
-        @include summary;
-
-        &_active {
-            background-color: variables.$background;
-        }
+    &__info {
+        display: flex;
+        align-items: center;
+        gap: 5px;
     }
 
-    &__summary_archive {
-        border: 1px solid variables.$line;
-        background-color: variables.$background;
-
-        @include summary;
-
-        &_active {
-            border: none;
-            background-color: variables.$background;
-        }
+    &__arrow {
+        display: flex;
+        align-items: center;
     }
 
-    &__username {
+    &__price {
+        color: variables.$orange;
         font-size: 15px;
-        font-weight: 500;
-        line-height: 1.4;
-        color: variables.$white;
+        font-weight: 600;
+    }
+
+    &__text {
+        font-size: 15px;
+        font-weight: 400;
         text-overflow: ellipsis;
         white-space: nowrap;
         overflow: hidden;
+        margin-top: 12px;
+    }
 
-        &_active {
-            color: variables.$black;
-        }
+    &__button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    &__username,
+    &__guest {
+        font-weight: 400;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
 
         &_archive {
             color: variables.$light-gray;
         }
     }
 
+    &__username,
     &__ordercode {
         font-size: 15px;
+    }
+
+    &__guest {
+        font-size: 14px;
+        padding: 3px 8px;
+        border-radius: 25px;
+        background-color: variables.$grey-light-line;
+    }
+
+    &__ordercode {
         font-weight: 600;
         line-height: 1.4;
-        color: variables.$white;
-
-        &_active {
-            color: variables.$black;
-        }
 
         &_archive {
             color: variables.$grey;
         }
     }
 
-    &__icon {
-        background-image: url('../../../../../vendor/images/icons/admin/arrow-down.svg');
+    &__nan {
+        color: variables.$light-gray;
+        font-weight: 900;
+    }
 
-        @include icon;
+    &__chevron {
+        display: block;
+        width: 24px;
+        height: 24px;
+        background-image: url('/src/vendor/images/icons/arrow-back.svg');
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        rotate: -90deg;
 
-        &_active {
-            background-image: url('../../../../../vendor/images/icons/admin/arrow-up.svg');
+        &_open {
+            rotate: 90deg;
         }
     }
 
-    &__icon_archive {
-        background-image: url('../../../../../vendor/images/icons/admin/arrow-down-black.svg');
+    &__fulfillment {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 13px;
+        font-weight: 400;
+        background-color: variables.$orange-pale;
+        padding: 4px 8px;
+        border-radius: 25px;
 
-        @include icon;
-
-        &_active {
-            background-image: url('../../../../../vendor/images/icons/admin/arrow-up.svg');
+        &_icon {
+            width: 24px;
+            height: 24px;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            flex-shrink: 0;
         }
-    }
 
-    &__details {
-        max-height: 0;
-        width: 100%;
-        overflow: hidden;
-        padding: 1px 6px;
-        margin-bottom: 10px;
-        transition: max-height 0.2s ease-out;
+        &_delivery {
+            background-image: url('/src/vendor/images/icons/delivery.svg');
+        }
+
+        &_pickup {
+            background-image: url('/src/vendor/images/icons/pickup.svg');
+        }
+
+        &_dine_in {
+            background-image: url('/src/vendor/images/icons/dine_in.svg');
+        }
     }
 }

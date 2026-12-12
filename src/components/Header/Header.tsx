@@ -8,7 +8,7 @@ import { useGetBasket } from '../../utils/hooks/useBasket/useBasket';
 
 const Header = () => {
     const menuRef = useRef<HTMLDivElement>(null);
-    const { isLogin } = useCurrentUser();
+    const { isLogin, currentUser } = useCurrentUser();
     const [isMenuActive, setIsMenuActive] = useState(false);
     const { t } = useTranslation();
     const { data, isSuccess } = useGetBasket();
@@ -21,6 +21,8 @@ const Header = () => {
     };
     const [isPageFavorites, setIsPageFavorites] = useState(false);
     const location = useLocation();
+
+    const logoPath = currentUser?.role === 'MANAGER' ? '/manager/orders' : currentUser?.role === 'OWNER' ? '/catering' : '/';
 
     useEffect(() => {
         if (location.pathname === '/favorites') {
@@ -59,29 +61,33 @@ const Header = () => {
         <header className={styles.header}>
             <div className={`${styles.header__container} ${!isContentVisible ? styles.header__container_hidden : ''}`}>
                 <button title={t('components.header.burgerTitleHover')} className={`${styles.header__burger} ${styles.header__icon}`} onClick={handleMenuActive}></button>
-                <div className={styles.header__buttons}>
-                    {isLogin ? (
-                        <>
-                            <Link to="/favorites">
-                                <button title={t('components.header.favouritesTitleHover')} className={`${styles.header__favorite} ${styles.header__icon} ${isPageFavorites ? styles.header__favorite_active : ''}`}></button>
+                {currentUser?.role !== 'MANAGER' ? (
+                    <div className={styles.header__buttons}>
+                        {isLogin ? (
+                            <>
+                                <Link to="/favorites">
+                                    <button title={t('components.header.favouritesTitleHover')} className={`${styles.header__favorite} ${styles.header__icon} ${isPageFavorites ? styles.header__favorite_active : ''}`}></button>
+                                </Link>
+                                <Link to="/basket">
+                                    <div className={styles.header__basket_container}>
+                                        <button title={t('components.header.basketTitleHover')} className={`${styles.header__basket} ${styles.header__icon}`} />
+                                        {mealsCount && <span className={styles.header__chip}>{mealsCount}</span>}
+                                    </div>
+                                </Link>
+                            </>
+                        ) : (
+                            <Link to="/search">
+                                <button title={t('components.header.favouritesTitleHover')} className={`${styles.header__search} ${styles.header__icon}`}></button>
                             </Link>
-                            <Link to="/basket">
-                                <div className={styles.header__basket_container}>
-                                    <button title={t('components.header.basketTitleHover')} className={`${styles.header__basket} ${styles.header__icon}`} />
-                                    {mealsCount && <span className={styles.header__chip}>{mealsCount}</span>}
-                                </div>
-                            </Link>
-                        </>
-                    ) : (
-                        <Link to="/search">
-                            <button title={t('components.header.favouritesTitleHover')} className={`${styles.header__search} ${styles.header__icon}`}></button>
-                        </Link>
-                    )}
-                </div>
+                        )}
+                    </div>
+                ) : (
+                    ''
+                )}
             </div>
             <div ref={menuRef} className={`${styles.header__menu} ${isMenuActive ? styles.header__menu_active : ''}`}>
                 <div className={styles.header__upblock}>
-                    <Link title={t('components.header.logoTitleHover')} className={styles.header__logo} to="/"></Link>
+                    <Link title={t('components.header.logoTitleHover')} className={styles.header__logo} to={logoPath}></Link>
                     <button title={t('components.header.buttonCloseTitleHover')} className={`${styles.header__close} ${styles.header__icon}`} onClick={handleMenuActive}></button>
                 </div>
                 <Navigation handleItemMenuClick={handleMenuActive} />

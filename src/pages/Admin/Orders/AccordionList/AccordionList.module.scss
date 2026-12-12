@@ -1,6 +1,18 @@
 @use '../../../../styles/variables';
 
 .accordion-list {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 180px;
+    padding-top: 90px;
+    gap: 8px;
+}
+
+.accordion-empty-list {
     display: block;
-    padding: 25px 0;
+    width: 100%;
+    margin: auto;
+    text-align: center;
+    font-size: 14px;
+    color: variables.$orange;
 }

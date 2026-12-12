@@ -17,6 +17,7 @@ module.exports = {
             {
                 allowConstantExport: true,
                 allowExportNames: [
+                    'AdminNewOrderContext',
                     'CurrentUserContext',
                     'RestaurantsContext',
                     'MapContext',
