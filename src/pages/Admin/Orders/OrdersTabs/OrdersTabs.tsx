@@ -6,13 +6,14 @@ type OrdersTabsProps = {
     tabNames: TabNames[];
     tab: TabNames;
     selectTab: (tab: TabNames) => void;
+    counts?: Record<TabNames, number>;
 };
 
-function OrdersTabs({ tabNames, tab, selectTab }: OrdersTabsProps) {
+function OrdersTabs({ tabNames, tab, selectTab, counts }: OrdersTabsProps) {
     return (
         <form className={`${styles['orders-tabs']}`}>
-            {tabNames.map((name, index) => {
-                return <OrdersTab key={`${name}-${index}`} name={name} tab={tab} selectTab={selectTab} />;
+            {tabNames.map((name) => {
+                return <OrdersTab key={name} name={name} tab={tab} selectTab={selectTab} count={counts?.[name]} />;
             })}
         </form>
     );

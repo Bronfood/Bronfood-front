@@ -1,6 +1,18 @@
 @use '../../../styles/variables';
 @use 'sass:map';
 
+@keyframes footer-item-appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .admin-footer {
     position: fixed;
     bottom: 0;
@@ -25,6 +37,78 @@
         flex-direction: column;
         align-items: center;
         gap: 3px;
+        animation: footer-item-appear 0.3s ease-out forwards;
+
+        &:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        &:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        &:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        &_disabled {
+            cursor: not-allowed;
+        }
+    }
+
+    &__button-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: variables.$orange;
+        border-radius: 25px;
+        width: 40px;
+        height: 40px;
+        border: none;
+        cursor: pointer;
+
+        &_icon {
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            width: 25px;
+            height: 25px;
+        }
+    }
+
+    &__new-order {
+        &_now {
+            background-image: url('/src/vendor/images/icons/add-icon-white.svg');
+        }
+    }
+
+    &__draft {
+        position: relative;
+        background-color: transparent;
+        box-shadow: none;
+        transform: translateY(-10px);
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 55px;
+            height: 55px;
+            background-color: variables.$orange;
+            border-radius: 50%;
+            box-shadow: 0 6px 20px rgb(255 143 11 / 40%);
+            z-index: -1;
+        }
+
+        &_continue {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            background-image: url('/src/vendor/images/icons/admin/arrow-down.svg');
+            rotate: -90deg;
+        }
     }
 
     &__element_title {
@@ -32,6 +116,10 @@
         font-weight: 400;
         line-height: 1.4;
         color: variables.$black;
+
+        &_disabled {
+            opacity: 0.4;
+        }
     }
 
     &__element_title_active {
@@ -47,18 +135,54 @@
     }
 
     &__orders {
-        background-image: url('../../../vendor/images/admin/footer/orders.svg');
+        background-image: url('/src/vendor/images/admin/footer/work-status.svg');
     }
 
-    &__orders_active {
-        background-image: url('../../../vendor/images/admin/footer/orders-active.svg');
+    &__stock {
+        background-image: url('/src/vendor/images/admin/footer/stock.svg');
     }
 
-    &__work_status {
-        background-image: url('../../../vendor/images/admin/footer/work-status.svg');
+    &__client {
+        background-image: url('/src/vendor/images/admin/footer/client.svg');
     }
 
-    &__work_status_active {
-        background-image: url('../../../vendor/images/admin/footer/work-status-active.svg');
+    &__food {
+        background-image: url('/src/vendor/images/admin/footer/food.svg');
+
+        &_disabled {
+            background-image: url('/src/vendor/images/admin/footer/food-disabled.svg');
+            cursor: not-allowed;
+        }
+    }
+
+    &__basket {
+        position: relative;
+        background-image: url('/src/vendor/images/admin/footer/basket.svg');
+
+        &_count {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            top: 1px;
+            right: 2px;
+            height: 16px;
+            width: 16px;
+            background-color: variables.$red;
+            color: variables.$white;
+            border-radius: 50%;
+            font-size: 10px;
+            line-height: 1.21;
+            font-weight: 700;
+
+            &_disabled {
+                background-color: variables.$grey-subtitle;
+            }
+        }
+
+        &_empty {
+            background-image: url('/src/vendor/images/admin/footer/basket-empty.svg');
+            cursor: not-allowed;
+        }
     }
 }

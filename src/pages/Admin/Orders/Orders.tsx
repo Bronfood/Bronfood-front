@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import AdminPopup from '../AdminPopup/AdminPopup';
 import OrdersTabs from './OrdersTabs/OrdersTabs';
 import OrdersNotAccepted from './OrdersNotAccepted/OrdersNotAccepted';
 import OrdersBeingPrepared from './OrdersBeingPrepared/OrdersBeingPrepared';
-import OrdersArchive from './OrdersArchive/OrdersArchive';
 import { useAdminOrdersMutations } from '../../../utils/hooks/useAdminOrders/useAdminOrders';
 import AdminConfirmation from '../AdminConfirmation/AdminConfirmation';
 import { AdminOrderStatus } from '../../../utils/api/adminService/adminService';
+import OrdersReady from './OrdersReady/OrdersReady';
+import OrdersPreorder from './OrdersPreorder/OrdersPreorder';
 
-const tabNames: TabNames[] = ['notAccepted', 'beingPrepared', 'archive'];
+export type TabNames = 'new' | 'inProgress' | 'ready' | 'preorder';
 
-export type TabNames = 'notAccepted' | 'beingPrepared' | 'archive';
+const tabNames: TabNames[] = ['new', 'inProgress', 'ready', 'preorder'];
 
 export type OrderStatus = {
     id: number | null;
@@ -21,31 +21,29 @@ export type OrderStatus = {
 };
 
 function Orders() {
-    const [tab, setTab] = useState<TabNames>('notAccepted');
+    const [tab, setTab] = useState<TabNames>('new');
     const [orderStatus, setOrderStatus] = useState<OrderStatus>({
         id: null,
-        status: '',
+        status: 'created',
         confirmQuestion: '',
         isConfirmationPopupOpen: false,
     });
-    const navigate = useNavigate();
     const { changeAdminOrderStatus } = useAdminOrdersMutations();
-    const close = () => {
-        navigate('/manager');
-    };
     const selectTab = (nextTab: TabNames) => setTab(nextTab);
     const onSubmit = async () => {
         await changeAdminOrderStatus.mutateAsync({ id: orderStatus.id as unknown as number, status: orderStatus.status });
         setOrderStatus({ ...orderStatus, isConfirmationPopupOpen: false });
     };
+
     return (
         <>
-            <AdminPopup close={close} isConfirmationPopupOpen={orderStatus.isConfirmationPopupOpen}>
-                <OrdersTabs tabNames={tabNames} tab={tab} selectTab={selectTab} />
-                {tab === 'notAccepted' && <OrdersNotAccepted setOrderStatus={setOrderStatus} />}
-                {tab === 'beingPrepared' && <OrdersBeingPrepared setOrderStatus={setOrderStatus} />}
-                {tab === 'archive' && <OrdersArchive />}
+            <AdminPopup>
+                {tab === 'new' && <OrdersNotAccepted setOrderStatus={setOrderStatus} />}
+                {tab === 'inProgress' && <OrdersBeingPrepared setOrderStatus={setOrderStatus} />}
+                {tab === 'ready' && <OrdersReady setOrderStatus={setOrderStatus} />}
+                {tab === 'preorder' && <OrdersPreorder setOrderStatus={setOrderStatus} />}
             </AdminPopup>
+            <OrdersTabs tabNames={tabNames} tab={tab} selectTab={selectTab} />
             {orderStatus.isConfirmationPopupOpen && <AdminConfirmation close={() => setOrderStatus({ ...orderStatus, isConfirmationPopupOpen: false })} question={orderStatus.confirmQuestion} onSubmit={onSubmit} isLoading={changeAdminOrderStatus.isPending} />}
         </>
     );

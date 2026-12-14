@@ -1,12 +1,16 @@
 @use '../../../../styles/variables';
 
 .orders-tabs {
-    height: 38px;
-    margin-top: 75px;
+    position: fixed;
+    bottom: 111px;
+    left: 15px;
+    right: 0;
     display: flex;
     flex-wrap: nowrap;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    border-bottom: 2px solid variables.$grey-line;
+    gap: 15px;
+    background-color: variables.$white;
+    border-radius: 12px 0 0 12px;
+    border: 1px solid variables.$grey-line;
+    padding: 8px;
+    overflow-x: auto;
 }

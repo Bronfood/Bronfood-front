@@ -2,44 +2,27 @@
 @use 'sass:map';
 
 .admin-popup {
-    position: fixed;
-    top: 122px;
-    bottom: 0;
     display: flex;
     flex-direction: column;
+    position: relative;
     width: 100%;
-    max-width: 345px;
-    background-color: variables.$background;
-    box-shadow: 0 27px 48px -23px rgb(28 39 49 / 100%);
-    border-radius: 25px;
+    background-color: variables.$button-grey;
     padding: 0 15px;
     margin: 0 auto;
-    z-index: map.get(variables.$z-indexes, 'menu');
-    overflow-y: scroll;
-
-    &_overlay {
-        position: absolute;
-        display: flex;
-        justify-content: center;
-        top: 0;
-        left: 0;
-        width: 100%;
-        min-height: 100vh;
-        background-color: rgb(135 133 133 / 0%);
-        backdrop-filter: blur(2.5px);
-
-        &_dark {
-            background-color: rgb(135 133 133 / 75%);
-        }
-    }
+    z-index: 0;
+    min-height: 100vh;
 
     &_button {
         position: absolute;
         width: 35px;
         height: 35px;
 
+        button {
+            background-color: transparent;
+        }
+
         &_close {
-            top: 15px;
+            top: 40px;
             right: 15px;
         }
     }

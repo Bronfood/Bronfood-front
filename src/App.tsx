@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import Header from './components/Header/Header';
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
@@ -40,6 +40,12 @@ import EditManager from './pages/Catering/Administrators/EditManager/EditManager
 import MyOrders from './pages/MyOrders/MyOrders';
 import Partnership from './pages/Partnership/Partnership';
 import Support from './pages/Support/Support';
+import Stock from './pages/Admin/Stock/Stock';
+import NewOrder from './pages/Admin/NewOrder/NewOrder';
+import ClientStep from './pages/Admin/NewOrder/ClientStep/ClientStep';
+import BasketStep from './pages/Admin/NewOrder/BasketStep/BasketStep';
+import MealStep from './pages/Admin/NewOrder/MealStep/MealStep';
+import OrdersArchive from './pages/Admin/Orders/OrdersArchive/OrdersArchive';
 
 function App() {
     return (
@@ -67,8 +73,17 @@ function App() {
                 <Route path="/feedback" element={<Feedback />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/manager" element={<Admin />}>
+                    <Route index element={<Navigate to="orders" replace />} />
                     <Route path="orders" element={<Orders />} />
+                    <Route path="archive" element={<OrdersArchive />} />
                     <Route path="work-status" element={<WorkStatus />} />
+                    <Route path="stock" element={<Stock />} />
+                    <Route path="new-order" element={<NewOrder />}>
+                        <Route index element={<Navigate to="client-step" replace />} />
+                        <Route path="client-step" element={<ClientStep />} />
+                        <Route path="meal-step" element={<MealStep />} />
+                        <Route path="basket-step" element={<BasketStep />} />
+                    </Route>
                 </Route>
                 <Route path="/favorites" element={<ProtectedRoute component={<Favorites />} />} />
                 <Route path="*" element={<PageNotFound />} />

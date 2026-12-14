@@ -6,9 +6,10 @@ type OrdersTabProps = {
     name: TabNames;
     tab: TabNames;
     selectTab: (tab: TabNames) => void;
+    count?: number;
 };
 
-function OrdersTab({ name, tab, selectTab }: OrdersTabProps) {
+function OrdersTab({ name, tab, selectTab, count }: OrdersTabProps) {
     const { t } = useTranslation();
     const handleChange = () => {
         selectTab(name);
@@ -18,7 +19,8 @@ function OrdersTab({ name, tab, selectTab }: OrdersTabProps) {
     return (
         <label className={`${styles['orders-tab']} ${isActive ? styles['orders-tab_active'] : ''}`}>
             <input className={styles['orders-tab_input']} type="checkbox" defaultChecked={false} onChange={handleChange} />
-            <span className={`${styles['orders-tab_text']} ${isActive ? styles['orders-tab_text_active'] : ''}`}>{t(`pages.admin.${name}`)}</span>
+            <span className={styles['orders-tab_text']}>{t(`pages.admin.${name}`)}</span>
+            {count && count > 0 && <span className={styles['orders-tab_count']}>{count}</span>}
         </label>
     );
 }
