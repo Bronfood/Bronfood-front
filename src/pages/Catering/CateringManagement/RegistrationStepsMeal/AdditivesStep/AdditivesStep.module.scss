@@ -7,6 +7,7 @@
     display: flex;
     flex-direction: column;
     gap: 30px;
+    min-width: 0;
 }
 
 .list {
@@ -35,7 +36,13 @@
         }
 
         &_name {
+            flex: 1;
             color: variables.$black;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
     }
 
@@ -53,12 +60,19 @@
             color: variables.$light-gray;
             font-weight: 400;
             font-size: 14px;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         &_price {
             color: variables.$grey;
             font-weight: 400;
             font-size: 14px;
+            flex-shrink: 0;
+            margin-left: 15px;
         }
 
         &_default {
@@ -66,11 +80,28 @@
         }
     }
 
-    &__edit {
-        background-image: url('../../../../../vendor/images/icons/buttonIconRound/edit.svg');
+    &__buttons {
+        display: flex;
+        gap: 8px;
+        margin-left: 15px;
+    }
+
+    &__button {
         border: none;
         background-color: transparent;
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
         width: 24px;
         height: 24px;
+        cursor: pointer;
+    }
+
+    &__edit {
+        background-image: url('/src/vendor/images/icons/buttonIconRound/edit.svg');
+    }
+
+    &__delete {
+        background-image: url('/src/vendor/images/icons/buttonIconSquare/delete_default.svg');
     }
 }

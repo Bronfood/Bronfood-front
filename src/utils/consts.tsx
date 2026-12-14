@@ -44,7 +44,7 @@ export const INITIAL_CLIENT_DATA: Partial<AdminNewOrderClientData> = { fulfillme
 
 export const INITIAL_CENTER: LngLat = [76.921552, 43.246345];
 export const ZOOM = 12;
-
+export const PRESET_SIZE_FEATURE_ID = -1;
 export const ORDERS_COUNT = 2;
 export const DEBOUNCE_VALUE = 1000;
 export const CLUSTER_GRIDSIZE = 64;

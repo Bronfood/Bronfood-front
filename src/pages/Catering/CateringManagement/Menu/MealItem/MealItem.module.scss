@@ -55,6 +55,7 @@
         right: 10px;
         display: flex;
         gap: 13px;
+        z-index: 6;
     }
 
     &__button {
@@ -95,6 +96,9 @@
     }
 
     &__toggle {
+        position: relative;
+        z-index: 6;
+        cursor: pointer;
         border: none;
         background-color: transparent;
         padding: 0;
@@ -141,6 +145,9 @@
     &__buttons {
         display: flex;
         gap: 8px;
+        position: relative;
+        z-index: 6;
+        margin-left: 15px;
     }
 
     &__header {
@@ -160,6 +167,7 @@
         background-color: transparent;
         padding: 0;
         background-size: cover;
+        cursor: pointer;
     }
 
     &__edit {
@@ -195,16 +203,31 @@
     }
 
     &__item {
+        &_title {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         &_name {
             color: variables.$light-gray;
             font-weight: 400;
             font-size: 14px;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         &_price {
             color: variables.$grey;
             font-weight: 400;
             font-size: 14px;
+            flex-shrink: 0;
+            margin-left: 15px;
         }
 
         &_default {
