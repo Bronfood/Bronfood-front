@@ -52,6 +52,7 @@ function AddAdditivePopup({ data, onClose, onSave }: { data: Feature | null; onC
         setFeature((prev) => ({
             ...prev,
             selection_type: value,
+            pricing_strategy: value === 'multiple' ? 'add' : prev.pricing_strategy,
         }));
     };
 
@@ -59,7 +60,7 @@ function AddAdditivePopup({ data, onClose, onSave }: { data: Feature | null; onC
         setError(null);
         setFeature((prev) => ({
             ...prev,
-            pricing_strategy: value,
+            pricing_strategy: prev.selection_type === 'multiple' ? 'add' : value,
         }));
     };
 
@@ -114,17 +115,15 @@ function AddAdditivePopup({ data, onClose, onSave }: { data: Feature | null; onC
         });
     };
 
-    const handleChangeChoiceDefault = (index: number, checked: boolean) => {
+    const handleChangeChoiceDefault = (index: number) => {
         setError(null);
-        setFeature((prev) => {
-            const choices = prev.choices.map((c, i) => {
-                if (prev.selection_type === 'single' && checked) {
-                    return { ...c, is_default: i === index };
-                }
-                return i === index ? { ...c, is_default: checked } : c;
-            });
-            return { ...prev, choices };
-        });
+        setFeature((prev) => ({
+            ...prev,
+            choices: prev.choices.map((choice, i) => ({
+                ...choice,
+                is_default: i === index,
+            })),
+        }));
     };
 
     const handleSave = () => {
@@ -196,7 +195,7 @@ function AddAdditivePopup({ data, onClose, onSave }: { data: Feature | null; onC
                                     <button type="button" className={`${styles.group__pill} ${feature.pricing_strategy === 'add' ? styles.group__pill_active : ''}`} onClick={() => handleChangePricingStrategy('add')}>
                                         {t('pages.cateringManagement.pricingStrategyAdd')}
                                     </button>
-                                    <button type="button" className={`${styles.group__pill} ${feature.pricing_strategy === 'override' ? styles.group__pill_active : ''}`} onClick={() => handleChangePricingStrategy('override')}>
+                                    <button type="button" disabled={feature.selection_type === 'multiple'} className={`${styles.group__pill} ${feature.pricing_strategy === 'override' ? styles.group__pill_active : ''}`} onClick={() => handleChangePricingStrategy('override')}>
                                         {t('pages.cateringManagement.pricingStrategyOverride')}
                                     </button>
                                 </div>
@@ -216,7 +215,7 @@ function AddAdditivePopup({ data, onClose, onSave }: { data: Feature | null; onC
                                                 <InfoTooltip text={t('pages.cateringManagement.selectedChoiceDefaultMeal')} />
                                             </div>
                                         ) : (
-                                            <div className={styles.unit__radio_empty} onClick={() => handleChangeChoiceDefault(index, true)} />
+                                            <div className={styles.unit__radio_empty} onClick={() => handleChangeChoiceDefault(index)} />
                                         )}
 
                                         <button type="button" className={`${styles.unit__button} ${styles.unit__button_delete}`} onClick={() => handleDeleteChoice(index)}></button>

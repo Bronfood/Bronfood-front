@@ -26,6 +26,10 @@ const MediaStep = ({ cropState, onCropStateChange }: MediaStepProps) => {
     const previewImage = typeof photoValue === 'string' ? photoValue : null;
     const [isActive, setIsActive] = useState(Boolean(values.cancellation_time_limit));
 
+    register('schedule', {
+        validate: (schedule: Day[]) => schedule?.some((day) => day.open_time && day.close_time && regexTime.test(day.open_time) && regexTime.test(day.close_time)) || t('components.input.requiredSchedule'),
+    });
+
     const formatTimeInput = (value: string): string => {
         const digitsOnly = value.replace(/\D/g, '');
         if (digitsOnly.length <= 2) return digitsOnly;
@@ -121,11 +125,12 @@ const MediaStep = ({ cropState, onCropStateChange }: MediaStepProps) => {
                         {t('pages.cateringManagement.nameLabelWorkingTimeTwentyFourHour')}
                     </label>
                 </div>
+                {errors.schedule?.message && <p className={styles.day__error}>{errors.schedule.message as string}</p>}
             </div>
             <div className={styles.cancel}>
                 <div className={styles.cancel__title}>
                     <p>{t('pages.cateringManagement.timeToCancelAnOrder')}</p>
-                    <button className={`${styles.cancel__title_slider} ${isActive ? styles.active : ''}`} onClick={handleCancellationToggle}>
+                    <button type="button" className={`${styles.cancel__title_slider} ${isActive ? styles.active : ''}`} onClick={handleCancellationToggle}>
                         <span className={`${styles.cancel__title_handle} ${isActive ? styles.active : ''}`} />
                     </button>
                 </div>
@@ -144,6 +149,11 @@ const MediaStep = ({ cropState, onCropStateChange }: MediaStepProps) => {
                                     placeholder={t('pages.cateringManagement.placeholderTimeToCancel')}
                                     {...register('cancellation_time_limit', {
                                         required: t('components.input.required'),
+                                        pattern: {
+                                            value: /^\d+$/,
+                                            message: t('components.input.errorMessage'),
+                                        },
+                                        validate: (value) => Number(value) > 0 || t('components.input.errorCancellationTimePositive'),
                                     })}
                                 />
                             </div>

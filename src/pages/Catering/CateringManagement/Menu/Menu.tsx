@@ -37,7 +37,8 @@ const Menu = () => {
     const errorMessage = error ? getErrorMessage(error, 'pages.cateringManagement.') : '';
 
     const meals = useMemo(() => {
-        return isSuccess ? mealsData.data : [];
+        if (!isSuccess || !mealsData?.data) return [];
+        return [...mealsData.data].sort((a, b) => b.id - a.id);
     }, [isSuccess, mealsData?.data]);
 
     const categoriesWithPhoto = useMemo(() => {
@@ -161,9 +162,12 @@ const Menu = () => {
 
     return (
         <>
+            {(isPending || isDeleting || isLoading || isUpdating) && (
+                <div className={styles['preloader']}>
+                    <Preloader />
+                </div>
+            )}
             <Popup title={t('pages.cateringManagement.menu')} arrowBack={true} onClose={onCloseClick}>
-                {(isPending || isDeleting || isLoading || isUpdating) && <Preloader />}
-
                 {error && (
                     <div style={{ padding: '0 20px' }}>
                         <ErrorMessage message={errorMessage} />

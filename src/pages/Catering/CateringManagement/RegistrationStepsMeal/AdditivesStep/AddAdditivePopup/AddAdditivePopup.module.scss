@@ -21,6 +21,23 @@
 
     &__content {
         padding: 0 21.5px;
+        max-height: calc(100vh - 250px);
+        overflow-y: scroll;
+        scrollbar-width: thin;
+        scrollbar-color: variables.$orange transparent;
+
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background-color: variables.$orange;
+            border-radius: 999px;
+        }
     }
 
     &__title {
@@ -274,6 +291,11 @@
 
         &:hover {
             border-color: variables.$grey-chevron;
+        }
+
+        &:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
         }
 
         &_active {
